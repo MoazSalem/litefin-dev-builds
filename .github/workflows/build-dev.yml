@@ -190,8 +190,15 @@ jobs:
               *.rpm
 
           - name: macOS
-            os: macos-latest
-            script: npm run package:macos
+            # Use the Intel pool while keeping the release target Apple Silicon.
+            # Set the MACOS_RUNNER repository variable to switch pools if needed.
+            os: ${{ vars.MACOS_RUNNER || 'macos-26-intel' }}
+            rust_target: aarch64-apple-darwin
+            script: |
+              npm run sync:version &&
+                npm run build:desktop &&
+                npm run tauri -- build --target aarch64-apple-darwin &&
+                npm run move:tauri
             artifacts: |
               *.dmg
 
@@ -212,6 +219,8 @@ jobs:
 
       - name: Setup Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform.rust_target }}
 
       - name: Cache Rust Build Artifacts
         uses: swatinem/rust-cache@v2
