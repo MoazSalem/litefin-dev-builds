@@ -198,7 +198,7 @@ jobs:
               npm run sync:version &&
                 npm run build:desktop &&
                 npm run tauri -- build --target aarch64-apple-darwin &&
-                npm run move:tauri
+                mv src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg .
             artifacts: |
               *.dmg
 
@@ -304,6 +304,7 @@ jobs:
         with:
           tag_name: ${{ needs.create-release.outputs.tag_name }}
           files: ${{ matrix.platform.artifacts }}
+          fail_on_unmatched_files: ${{ matrix.platform.name == 'macOS' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
